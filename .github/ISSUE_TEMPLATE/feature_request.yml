@@ -1,0 +1,48 @@
+name: 기능 / 개선
+description: 새 기능이나 리팩터링 제안
+title: "[feat] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        왜 필요한지(동기)와 어떻게 보이면 좋은지(제안)를 적어 주세요.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 영역
+      options:
+        - Server (API / crawler)
+        - Client (UI)
+        - Database / Prisma
+        - DX / Docs
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 동기 / 문제
+      placeholder: 예) 홈쇼핑 시청률 컬럼이 항상 - 라서 의미가 불명확하다
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 제안
+      placeholder: 예) 홈쇼핑일 때는 시청률 컬럼을 숨기거나 평점 필드로 대체
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 완료 조건
+      placeholder: |
+        - [ ] …
+        - [ ] …
+      render: markdown
+    validations:
+      required: false

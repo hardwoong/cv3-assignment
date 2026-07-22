@@ -1,0 +1,65 @@
+name: 버그 제보
+description: 동작이 기대와 다를 때
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        재현 가능한 버그를 남겨 주세요. 로그·스크린샷이 있으면 더 좋습니다.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 영역
+      options:
+        - Server (API / crawler)
+        - Client (UI)
+        - Database / Prisma
+        - Docs / 기타
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대한 동작
+      placeholder: 예) 로그인 쿠키가 있으면 매출액이 숫자로 보여야 함
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: 실제 동작
+      placeholder: 예) 모든 지표가 🔒 로그인 으로만 표시됨
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: 재현 방법
+      placeholder: |
+        1. server/.env 에 SESSION_COOKIE 설정
+        2. npm run dev (server / client)
+        3. …
+      render: markdown
+    validations:
+      required: true
+
+  - type: input
+    id: env
+    attributes:
+      label: 환경
+      placeholder: "Node 22 / MySQL 8 / macOS"
+    validations:
+      required: false
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: 추가 정보
+      placeholder: 에러 로그, curl 결과, 스크린샷 등
+    validations:
+      required: false
