@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum BroadcastType {
+  LIVE
+  HOME_SHOPPING
+}
+
+model Category {
+  cid      Int    @id
+  name     String @db.VarChar(64)
+
+  // 상위 분류는 null, 하위 분류는 상위 cid를 참조
+  parentId Int?      @map("parent_id")
+  parent   Category? @relation("CategoryTree", fields: [parentId], references: [cid])
+  children Category[] @relation("CategoryTree")
+
+  broadcasts Broadcast[]
+
+  @@index([parentId])
+  @@map("category")
+}
+
+model Broadcast {
+  id Int @id @default(autoincrement())
+
+  // 원본 식별자. lb는 objectID, hs는 hsshow_id.
+  // 재수집 시 upsert 키로 사용하므로 반드시 unique.
+  sourceId String        @unique @map("source_id") @db.VarChar(64)
+  type     BroadcastType
+
+  title String @db.VarChar(255)
+
+  // lb는 platform_id만 오고, hs는 platform_name까지 함께 온다.
+  // lb의 표시명은 DOM에서 병행 수집해 채운다.
+  platformId   String  @map("platform_id") @db.VarChar(32)
+  platformName String? @map("platform_name") @db.VarChar(64)
+
+  // lb: 하위 cid가 오므로 category.parent.name 을 화면에 노출
+  // hs: cat.cid(상위)가 그대로 오므로 category.name 을 바로 노출
+  categoryCid Int?      @map("category_cid")
+  category    Category? @relation(fields: [categoryCid], references: [cid])
+
+  // 원본 문자열 포맷이 lb(YYMMDDHHMM)와 hs(YYYYMMDDHHMM)로 달라
+  // 파싱 결과와 원본을 함께 보관한다.
+  startedAt    DateTime  @map("started_at")
+  startedAtRaw String    @map("started_at_raw") @db.VarChar(16)
+  endedAt      DateTime? @map("ended_at")
+
+  // 마스킹 상태이거나 미제공 지표는 null 로 둔다.
+  // (홈쇼핑 시청률은 로그인해도 제공되지 않음)
+  viewCount   BigInt? @map("view_count")
+  salesCount  BigInt? @map("sales_count")
+  salesAmount BigInt? @map("sales_amount")
+
+  // 수집 당시 원본이 지표를 마스킹(비로그인)했는지 여부.
+  // true 면 지표 null 이 "로그인 필요" 때문이므로 화면에서 🔒 로 구분해 표시한다.
+  masked Boolean @default(false)
+
+  productCount Int @map("product_count")
+
+  // 응답 배열 순서가 곧 순위(매출액 내림차순)
+  rankNo Int @map("rank_no")
+
+  collectedAt DateTime @default(now()) @map("collected_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([type, rankNo])
+  @@map("broadcast")
+}
