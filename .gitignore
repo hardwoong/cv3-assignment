@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+client/pnpm-lock.yaml
+
+# build output
+dist/
+build/
+
+# env
+.env
+.env.local
+
+# logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+
+# editor
+.idea/
+*.swp
+.cursor/
